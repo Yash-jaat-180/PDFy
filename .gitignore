@@ -1,0 +1,35 @@
+# Applies to the whole repo (client/ and server/ add their own rules)
+
+# Secrets — never commit real env files, only *.env.example
+.env
+.env.*
+!.env.example
+
+# Dependencies and virtual environments, wherever they live
+node_modules/
+venv/
+venv*/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Build output
+.next/
+dist/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors / IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
