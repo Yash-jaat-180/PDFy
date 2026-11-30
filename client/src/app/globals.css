@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #07070d;
+  --surface: rgba(255, 255, 255, 0.035);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #ecebf5;
+  --muted: #9a98ad;
+  --faint: #6b6980;
+  --blue: #4f8cff;
+  --violet: #a855f7;
+  --pink: #ec4899;
+  --cyan: #22d3ee;
+  --ok: #34d399;
+  --bad: #f87171;
+  --grad: linear-gradient(120deg, var(--blue), var(--violet) 45%, var(--pink) 75%, var(--cyan));
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-blue: var(--blue);
+  --color-violet: var(--violet);
+  --color-pink: var(--pink);
+  --color-cyan: var(--cyan);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: rgba(168, 85, 247, 0.35);
+}
+
+/* ---------- gradient text ---------- */
+.text-gradient {
+  background: var(--grad);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: grad-pan 8s linear infinite;
+}
+
+@keyframes grad-pan {
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* ---------- aurora background ---------- */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora span {
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.22;
+  animation: drift 24s ease-in-out infinite alternate;
+}
+.aurora span:nth-child(1) { background: var(--blue); top: -20vmax; left: -15vmax; }
+.aurora span:nth-child(2) { background: var(--violet); top: 10vmax; right: -20vmax; animation-duration: 30s; animation-delay: -8s; }
+.aurora span:nth-child(3) { background: var(--pink); bottom: -30vmax; left: 20vmax; opacity: 0.14; animation-duration: 34s; animation-delay: -15s; }
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6vmax, 4vmax) scale(1.1); }
+  100% { transform: translate(-4vmax, 8vmax) scale(0.95); }
+}
+
+/* ---------- Gemini-style rotating glow border ---------- */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.glow-ring {
+  position: relative;
+  isolation: isolate;
+}
+.glow-ring::before,
+.glow-ring::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle), var(--blue), var(--violet), var(--pink), var(--cyan), var(--blue));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: spin-angle 3s linear infinite;
+}
+.glow-ring::after {
+  filter: blur(18px);
+}
+.glow-ring[data-active="true"]::before { opacity: 1; }
+.glow-ring[data-active="true"]::after { opacity: 0.55; }
+
+@keyframes spin-angle {
+  to { --angle: 360deg; }
+}
+
+/* ---------- dashed drop border ---------- */
+.drop-border {
+  background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='28' ry='28' stroke='%23ffffff30' stroke-width='2' stroke-dasharray='10%2c 12' stroke-dashoffset='0' stroke-linecap='round'/%3e%3c/svg%3e");
+}
+
+/* ---------- shimmer (thinking skeleton) ---------- */
+.shimmer {
+  background: linear-gradient(90deg, rgba(79, 140, 255, 0.15), rgba(168, 85, 247, 0.55), rgba(236, 72, 153, 0.15));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---------- scanning line over the PDF while indexing ---------- */
+.scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(180deg, transparent, rgba(168, 85, 247, 0.25), rgba(34, 211, 238, 0.4) 90%, transparent);
+  animation: scan 2.4s ease-in-out infinite;
+}
+@keyframes scan {
+  0% { top: -120px; }
+  100% { top: 100%; }
+}
+
+/* ---------- scrollbars ---------- */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+/* ---------- markdown in chat ---------- */
+.md p { margin: 0.25rem 0; }
+.md ul, .md ol { margin: 0.35rem 0; padding-left: 1.2rem; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md li { margin: 0.15rem 0; }
+.md strong { color: #fff; font-weight: 600; }
+.md code { font-family: var(--font-geist-mono); font-size: 0.85em; background: rgba(255, 255, 255, 0.08); padding: 0.1rem 0.35rem; border-radius: 0.35rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
