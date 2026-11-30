@@ -1,0 +1,35 @@
+# ---------- Node (Express server + BullMQ worker) ----------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Generated Prisma client (rebuilt with `npx prisma generate`)
+/generated/prisma
+
+# Local multer uploads, if ever used instead of Cloudinary
+/uploads/
+
+# ---------- Secrets ----------
+# Keep environment variables out of version control; commit .env.example instead
+.env
+.env.*
+!.env.example
+
+# ---------- Python (Flask ML service) ----------
+# Virtual environments (recreate with: python3.11 -m venv venv && pip install -r requirements.txt)
+venv/
+venv*/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime data created by the app
+/python/vectorstores/
+/python/temp.pdf
+/python/*.pdf
+
+# Hugging Face / model caches if pointed inside the project
+/python/.cache/
