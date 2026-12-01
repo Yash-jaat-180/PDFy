@@ -1,0 +1,56 @@
+# Render Blueprint for the PDFy backend (frontend is on Vercel).
+# Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  # Redis for the BullMQ job queue (reachable only inside Render's private network)
+  - type: keyvalue
+    name: pdfy-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: noeviction # BullMQ must never have its keys evicted
+    ipAllowList: []
+
+  # Python AI service: PDF parsing, embeddings, Chroma, Gemini
+  - type: web
+    name: pdfy-ai
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: server/python
+    # Second step downloads the embedding model at build time so cold starts are faster.
+    buildCommand: pip install -r requirements.txt && python -c "from model import get_embedding; get_embedding()"
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 600
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+
+  # Express API + BullMQ worker in one process (RUN_WORKER=true)
+  - type: web
+    name: pdfy-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: RUN_WORKER
+        value: "true"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: pdfy-redis
+          property: connectionString
+      - key: FLASK_URL # public URL of pdfy-ai, e.g. https://pdfy-ai.onrender.com
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

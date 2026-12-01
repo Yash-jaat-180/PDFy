@@ -1,19 +1,12 @@
+const IORedis = require('ioredis');
 
+// REDIS_URL (e.g. Render Key Value: redis://red-xxxx:6379) wins; otherwise local Docker Redis.
+const REDIS_URL = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
 
-const Redis = require('ioredis');
+// BullMQ needs maxRetriesPerRequest: null on the connections it blocks on.
+// Each Queue/Worker gets its own connection.
+function createConnection() {
+  return new IORedis(REDIS_URL, { maxRetriesPerRequest: null });
+}
 
-const redis = new Redis({
-  host: '127.0.0.1',
-  port: 6379,
-});
-
-
-const connection = {
-  host: '127.0.0.1',
-  port: 6379,
-};
-
-module.exports = {
-  redis,
-  connection,
-};
+module.exports = { createConnection, REDIS_URL };

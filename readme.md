@@ -117,6 +117,8 @@ GOOGLE_API_KEY=your_google_api_key
 # optional
 GEMINI_MODEL=gemini-2.5-flash
 FLASK_URL=http://127.0.0.1:5000
+REDIS_URL=redis://127.0.0.1:6379
+RUN_WORKER=true        # run the BullMQ worker inside server.js (then skip `node worker.js`)
 ```
 
 > Voice input uses the browser's Web Speech API — use Chrome, Edge or Safari.
@@ -182,5 +184,18 @@ We welcome contributions! To get started:
  MIT License
 
 
-## 🌍 Live Demo
-Deployment coming soon via Vercel / Railway / Render
+## 🌍 Deployment (Vercel + Render)
+
+**Backend → Render** (`render.yaml` Blueprint): Render dashboard → **New → Blueprint** → select this repo. It creates:
+
+| Service | What | Notes |
+|---|---|---|
+| `pdfy-redis` | Key Value (Redis) | BullMQ queue, `noeviction` |
+| `pdfy-ai` | Flask + gunicorn | needs `GOOGLE_API_KEY` |
+| `pdfy-api` | Express + worker in one process (`RUN_WORKER=true`) | needs `CLOUDINARY_*`, `FLASK_URL` = public URL of `pdfy-ai` |
+
+**Frontend → Vercel**: import the repo, set **Root Directory** to `client`, add env var
+`NEXT_PUBLIC_API_URL=https://<your pdfy-api>.onrender.com`, deploy.
+
+Free-tier caveats: services sleep after ~15 min idle (first request takes ~1 min), and Chroma
+vector stores live on the instance's temporary disk, so uploaded documents are forgotten after a restart.

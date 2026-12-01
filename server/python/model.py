@@ -1,7 +1,7 @@
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from dotenv import load_dotenv
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_community.embeddings import FastEmbedEmbeddings
 from langchain_chroma import Chroma
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.prompts import PromptTemplate
@@ -15,15 +15,19 @@ if not key:
 os.environ["GOOGLE_API_KEY"] = key
 
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+# Model files live next to the code so the deploy build can download them once.
+EMBED_CACHE = os.getenv("FASTEMBED_CACHE", os.path.join(os.path.dirname(os.path.abspath(__file__)), ".fastembed_cache"))
 
 _embedding = None
 
 
 def get_embedding():
-    # Loading the sentence-transformer is slow, so do it once per process.
+    # Same MiniLM model (384-dim), run with ONNX via fastembed instead of PyTorch:
+    # far less RAM, so it fits small hosts. Loaded once per process.
     global _embedding
     if _embedding is None:
-        _embedding = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+        _embedding = FastEmbedEmbeddings(model_name=EMBED_MODEL, cache_dir=EMBED_CACHE)
     return _embedding
 
 

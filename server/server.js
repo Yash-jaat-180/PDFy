@@ -6,20 +6,23 @@ const multer = require('multer');
 const path = require('path');
 const axios = require('axios');
 const { Queue } = require('bullmq');
-const { connection } = require('./redisconfig');
+const { createConnection } = require('./redisconfig');
+const { FLASK_URL } = require('./flaskurl');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const cloudinary = require('./cloudinary.js');
 const { v4: uuidv4 } = require('uuid');
 
 const PORT = process.env.PORT || 3001;
-const FLASK_URL = process.env.FLASK_URL || 'http://127.0.0.1:5000';
 
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // bull mq
-const pdfQueue = new Queue("pdfQueue", { connection });
+const pdfQueue = new Queue("pdfQueue", { connection: createConnection() });
+
+// One process can host both the API and the worker (handy on hosts that bill workers separately).
+if (process.env.RUN_WORKER === 'true') require('./worker').startWorker();
 
 // storage
 const storage = new CloudinaryStorage({
@@ -42,6 +45,16 @@ const upload = multer({
 
 
 app.get('/health', (req, res) => res.json({ ok: true }));
+
+// Wakes the AI service too (free hosts sleep when idle); the client can call this on load.
+app.get('/health/ai', async (req, res) => {
+  try {
+    await axios.get(`${FLASK_URL}/health`, { timeout: 90000 });
+    res.json({ ok: true });
+  } catch {
+    res.status(502).json({ ok: false });
+  }
+});
 
 
 app.post('/uploadfile', upload.single('file'), async (req, res) => {

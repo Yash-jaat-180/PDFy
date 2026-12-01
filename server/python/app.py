@@ -29,6 +29,11 @@ def download_pdf_from_url(url):
     return local_path
 
 
+@app.route('/health')
+def health():
+    return jsonify({"ok": True})
+
+
 @app.route('/savedoc', methods=["POST"])
 def savedoc():
     local_path = None

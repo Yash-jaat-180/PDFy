@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { FileText, MessageCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { checkHealth, getStatus, uploadPdf } from "@/lib/api";
+import { checkHealth, getStatus, uploadPdf, wakeAiService } from "@/lib/api";
 import ChatPanel from "./ChatPanel";
 import Dropzone from "./Dropzone";
 import Header from "./Header";
@@ -28,6 +28,7 @@ export default function PdfyApp() {
       if (alive) setOnline(ok);
     };
     ping();
+    wakeAiService();
     const id = setInterval(ping, 10000);
     return () => {
       alive = false;

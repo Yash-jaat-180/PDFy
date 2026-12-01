@@ -60,3 +60,8 @@ export async function checkHealth(): Promise<boolean> {
     return false;
   }
 }
+
+/** Fire-and-forget: wakes the AI service, which sleeps when idle on free hosting. */
+export function wakeAiService() {
+  fetch(`${API_URL}/health/ai`, { cache: "no-store" }).catch(() => {});
+}

@@ -33,3 +33,8 @@ desktop.ini
 # Logs
 *.log
 logs/
+
+# Downloaded embedding model files
+.fastembed_cache/
+# Per-document Chroma vector stores
+vectorstores/
